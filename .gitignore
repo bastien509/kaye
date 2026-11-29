@@ -9,3 +9,17 @@ android/local.properties
 .DS_Store
 *.log
 video/*.mp4
+video2/raw/
+video2/px/
+video2/stills/
+video2/out/
+video2/audio/
+video2/voice/
+video3/px/
+video3/stills/
+video3/out/*.mp4
+video3/audio/
+video3/voice/
+video3/clips/
+video3/art/
+__pycache__/

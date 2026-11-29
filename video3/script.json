@@ -1,0 +1,14 @@
+[
+ {"id": "n1_kaye", "part": "intro", "text": "This is Kaye: a shop notebook that reads itself. A market vendor snaps a page of her sales notebook, and Kaye turns it into clean books, right on her phone, even with no signal. Two billion people run their business on paper. And paper forgets."},
+ {"id": "n2_sofia", "part": "story", "text": "Meet Sofia. She sells rice, beans and oil at the market in Cap-Haïtien. Every sale goes into a school notebook."},
+ {"id": "n3_before", "part": "story", "text": "Neighbours buy on credit. By the end of the month, nobody remembers who owes what, and the pages don't add up."},
+ {"id": "n4_loan", "part": "story", "text": "When Sofia asks for a small loan to grow her stall, the officer asks one question: show me your sales. All she has is a stack of wrinkled pages. The answer is no."},
+ {"id": "n5_snap", "part": "story", "text": "Then Sofia starts using Kaye. At the end of the day, she photographs her notebook page. Gemini Nano reads it right on the device: rice, beans, oil and sugar, with every amount. Kaye checks the math. The numbers add up, and the photo never left the device."},
+ {"id": "n6_mistake", "part": "story", "text": "One evening, she writes the wrong total. Kaye catches it and shows exactly what is off, before anything is saved."},
+ {"id": "n7_android", "part": "story", "text": "On her Android phone, there is no Gemini Nano. So Kaye asks before a photo goes to the cloud. It is her notebook, so it is her choice."},
+ {"id": "n8_note", "part": "story", "text": "Sofia can also just write what she sold, in Kreyòl. Before the note goes to the cloud, her customers' names are replaced on the device, and put back when the answer returns."},
+ {"id": "n9_month", "part": "story", "text": "Now she knows exactly who owes her, and sends a polite reminder. At the end of the month, Kaye writes a clean record, from totals only."},
+ {"id": "n10_yes", "part": "story", "text": "Sofia goes back to the loan officer, with her record on her phone. This time, the answer is yes."},
+ {"id": "n11_build", "part": "build", "text": "Under the hood, Kaye runs on Firebase AI Logic hybrid inference. Photos stay on the device with Gemini Nano. Kreyòl notes reach Gemini in the cloud only without names. Remote Config tunes the models live, Firestore keeps the notebook offline first, and App Check protects every AI call. One design, in Chrome and on Android."},
+ {"id": "n12_close", "part": "close", "text": "Kaye. The device first, the cloud only when it should. For Sofia, and for every vendor who keeps her business on paper. Try it at petiht dot com slash kaye."}
+]

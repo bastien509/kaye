@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaye demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Manrope:wght@500;600;700;800&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root { --blue:#00209F; --red:#D21034; --sun:#F5C518; --green:#0d8048; --soft:#e9edfb; --gsoft:#e4f4eb; --ink:#0b1533; --muted:#5b6478; --line:#dde3f0; --amber:#a35a00; }
+* { box-sizing:border-box; margin:0; }
+html,body { width:1920px; height:1080px; overflow:hidden; background:#f5f7fc; font-family:Manrope,sans-serif; color:var(--ink); }
+#stage { position:relative; width:1920px; height:1080px; overflow:hidden;
+  background: radial-gradient(1100px 700px at 88% -12%, rgba(245,197,24,.20), transparent 60%), radial-gradient(900px 620px at -4% 112%, rgba(0,32,159,.10), transparent 60%), #f5f7fc; }
+.scene { position:absolute; inset:0; opacity:0; will-change:opacity, transform; }
+.abs { position:absolute; }
+.kicker { font-weight:800; font-size:22px; letter-spacing:.14em; text-transform:uppercase; color:var(--blue); }
+.title { font-family:'Bricolage Grotesque'; font-weight:800; font-size:72px; line-height:1.03; letter-spacing:-.025em; }
+.title em { font-style:normal; color:var(--blue); }
+.title mark { background:linear-gradient(transparent 60%, var(--sun) 60%); color:inherit; padding:0 .06em; }
+.hand { font-family:Caveat; font-weight:700; color:var(--blue); }
+.chip { display:inline-flex; align-items:center; gap:10px; padding:12px 20px; border-radius:999px; background:#fff; border:1.5px solid var(--line); font-weight:800; font-size:24px; box-shadow:0 8px 24px rgba(11,21,51,.08); }
+.chip i { width:12px; height:12px; border-radius:50%; background:var(--blue); display:inline-block; }
+.mode { font-family:'JetBrains Mono'; font-weight:700; font-size:20px; padding:6px 12px; border-radius:10px; background:var(--gsoft); color:var(--green); display:inline-block; }
+.mode.cloud { background:var(--soft); color:var(--blue); }
+/* devices */
+.phone { position:absolute; width:380px; height:770px; padding:12px; border-radius:56px; background:#0b1533; box-shadow:0 40px 80px rgba(11,21,51,.32), inset 0 0 0 2px #26304f; }
+.phone .scr { position:relative; width:100%; height:100%; border-radius:44px; overflow:hidden; background:#f5f7fc; }
+.phone video { position:absolute; left:0; top:0; width:100%; height:auto; }
+.phone .cam { position:absolute; top:10px; left:50%; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:#0b1533; z-index:3; }
+.browser { position:absolute; border-radius:22px; background:#fff; box-shadow:0 40px 90px rgba(11,21,51,.22); overflow:hidden; border:1px solid #d6dcec; }
+.browser .bar { height:52px; display:flex; align-items:center; gap:10px; padding:0 18px; background:#eef1f8; border-bottom:1px solid #d8deec; }
+.browser .bar b { width:14px; height:14px; border-radius:50%; display:inline-block; }
+.browser .url { margin-left:18px; flex:1; height:32px; border-radius:16px; background:#fff; display:flex; align-items:center; gap:10px; padding:0 16px; font-weight:700; font-size:17px; color:#4a5470; }
+.browser .url .nano { margin-left:auto; font-size:14px; font-weight:800; color:var(--green); background:var(--gsoft); padding:3px 10px; border-radius:99px; }
+.browser .view { position:relative; overflow:hidden; background:#f5f7fc; }
+.browser video { position:absolute; left:0; top:0; width:100%; height:auto; transform-origin:0 0; }
+.label { position:absolute; font-weight:800; font-size:22px; color:var(--muted); text-align:center; }
+/* cards */
+.card { position:absolute; background:#fff; border-radius:26px; border:1px solid var(--line); box-shadow:0 30px 70px rgba(11,21,51,.12); }
+.code { position:absolute; background:#0b1533; color:#e6eaf7; border-radius:24px; padding:28px 32px; font-family:'JetBrains Mono',monospace; font-size:19px; line-height:1.55; box-shadow:0 30px 70px rgba(11,21,51,.3); white-space:pre; }
+.code .k { color:#F5C518; } .code .s { color:#8fd3a8; } .code .c { color:#8a93b0; } .code .h { background:rgba(245,197,24,.18); border-radius:6px; }
+.file { font-family:Manrope; font-weight:800; font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:#8a93b0; margin-bottom:12px; }
+.callout { position:absolute; padding:14px 22px; border-radius:18px; background:#fff; border:2px solid var(--green); font-weight:800; font-size:25px; box-shadow:0 18px 40px rgba(11,21,51,.14); max-width:470px; }
+.callout small { display:block; font-size:19px; color:var(--muted); font-weight:700; margin-top:2px; }
+.callout.blue { border-color:var(--blue); } .callout.amber { border-color:var(--amber); } .callout.red { border-color:var(--red); }
+.speed { position:absolute; padding:10px 18px; border-radius:14px; background:#0b1533; color:#fff; font-weight:800; font-size:21px; box-shadow:0 14px 30px rgba(11,21,51,.3); }
+.speed b { color:var(--sun); }
+.side { position:absolute; left:1395px; top:150px; width:470px; }
+.side .title { font-size:54px; margin-top:10px; }
+/* s1 */
+#paper { position:absolute; inset:0; background-image:repeating-linear-gradient(to bottom, transparent 0 63px, rgba(0,32,159,.10) 63px 65px); }
+#margin { position:absolute; left:300px; top:0; bottom:0; width:4px; background:rgba(210,16,52,.45); transform-origin:top; }
+#logo { position:absolute; left:50%; top:300px; width:190px; height:190px; margin-left:-95px; }
+#word { position:absolute; left:0; right:0; top:520px; text-align:center; font-family:'Bricolage Grotesque'; font-weight:800; font-size:150px; letter-spacing:-.04em; }
+#tag { position:absolute; left:0; right:0; top:705px; text-align:center; font-size:62px; }
+/* s2 */
+.stat { position:absolute; top:470px; width:500px; height:330px; padding:36px; }
+.stat .n { font-family:'Bricolage Grotesque'; font-weight:800; font-size:96px; letter-spacing:-.03em; line-height:1; }
+.stat p { margin-top:16px; font-size:27px; font-weight:700; color:var(--muted); line-height:1.35; }
+.stat p b { color:var(--ink); }
+/* s4 routes */
+.route { position:absolute; left:120px; width:760px; padding:22px 26px; border-left:8px solid var(--green); }
+.route h3 { font-size:30px; font-weight:800; }
+.route p { margin-top:8px; font-size:22px; font-weight:700; color:var(--muted); }
+.route .swap { font-family:'JetBrains Mono'; font-size:20px; color:var(--ink); margin-top:10px; }
+.route .swap s { color:var(--red); }
+.route.cloud { border-left-color:var(--blue); } .route.tot { border-left-color:var(--sun); }
+#s4chips { position:absolute; left:120px; right:120px; top:860px; display:flex; gap:14px; flex-wrap:wrap; }
+/* end */
+#s10end { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; opacity:0; }
+#s10end img { width:150px; height:150px; }
+#s10end .w { font-family:'Bricolage Grotesque'; font-weight:800; font-size:120px; letter-spacing:-.04em; line-height:1; }
+#s10end .u { font-weight:800; font-size:44px; color:var(--blue); }
+#s10end .t { font-size:30px; font-weight:700; color:var(--muted); }
+#s10end .hand { font-size:58px; }
+/* big Chrome for the live demo */
+.browser.big { left:60px; top:96px; width:1800px; }
+.browser.big .view { height:790px; }
+.top { position:absolute; left:60px; right:60px; top:30px; display:flex; align-items:center; gap:12px; white-space:nowrap; }
+.top .tk { font-weight:800; font-size:20px; letter-spacing:.12em; text-transform:uppercase; color:var(--blue); margin-right:10px; }
+.tip { display:inline-flex; align-items:center; padding:8px 16px; border-radius:999px; background:#fff; border:2px solid var(--green); font-weight:800; font-size:20px; box-shadow:0 8px 20px rgba(11,21,51,.10); }
+.tip.blue { border-color:var(--blue); } .tip.amber { border-color:var(--amber); } .tip.red { border-color:var(--red); }
+/* captions + chapters */
+#cap { position:absolute; left:50%; bottom:74px; transform:translateX(-50%); max-width:1500px; text-align:center; font-weight:700; font-size:31px; line-height:1.3; color:#fff; background:rgba(11,21,51,.84); padding:12px 26px; border-radius:16px; opacity:0; }
+#chapters { position:absolute; left:120px; right:120px; bottom:28px; display:flex; gap:14px; opacity:0; }
+#chapters .ch { flex:1; }
+#chapters .tr { height:6px; border-radius:6px; background:rgba(11,21,51,.12); overflow:hidden; }
+#chapters .tr i { display:block; height:100%; width:0; background:var(--blue); }
+#chapters .nm { margin-top:6px; font-weight:800; font-size:15px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+#fade { position:absolute; inset:0; background:#0b1533; opacity:0; pointer-events:none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- S1 logo on notebook paper -->
+<div class="scene" id="s1">
+  <div id="paper"></div><div id="margin"></div>
+  <img id="logo" src="../web/assets/logo.svg" alt="">
+  <div id="word">Kaye</div>
+  <div id="tag" class="hand">Kaye ou, ki konn kalkile.</div>
+</div>
+
+<!-- S2 the problem -->
+<div class="scene" id="s2">
+  <div class="abs" style="left:120px; top:150px; width:1680px">
+    <div class="kicker">Cap-Haïtien, Haiti · and markets everywhere</div>
+    <div class="title" style="margin-top:14px">Her bank is a <mark>school notebook</mark>.</div>
+  </div>
+  <div class="card stat" id="st1" style="left:120px"><div class="n" style="color:var(--blue)"><span id="n1">0</span>&nbsp;billion</div><p>people work in the <b>informal economy</b> <span style="font-size:20px">(ILO)</span></p></div>
+  <div class="card stat" id="st2" style="left:710px"><div class="n" style="color:var(--red)">Forgotten</div><p><b>Credit</b> given to neighbours slips out of the notebook</p></div>
+  <div class="card stat" id="st3" style="left:1300px"><div class="n" style="color:var(--amber)">No record</div><p>means <b>no microloan</b>: nothing clean to show a lender</p></div>
+</div>
+
+<!-- S3 meet Kaye: Chrome + Android -->
+<div class="scene" id="s3">
+  <div class="abs" style="left:120px; top:96px"><div class="kicker" id="s3k">Meet Kaye</div><div class="title" id="s3t" style="font-size:60px; margin-top:8px">In <em>Chrome</em> and on <em>Android</em>. Works with no signal.</div></div>
+  <div class="browser" id="s3b" style="left:120px; top:300px; width:1180px"><div class="bar"><b style="background:#ff6058"></b><b style="background:#ffbd2e"></b><b style="background:#28c940"></b><div class="url">petiht.com/kaye/app.html <span class="nano">Gemini Nano ready</span></div></div><div class="view" style="height:564px"><video id="v3b" src="px/today.mp4" muted preload="auto"></video></div></div>
+  <div class="phone" id="s3p" style="left:1420px; top:250px"><div class="scr"><div class="cam"></div><video id="v3p" src="px/a_today.mp4" muted preload="auto"></video></div></div>
+</div>
+
+<!-- S4 Firebase AI Logic hybrid -->
+<div class="scene" id="s4">
+  <div class="abs" style="left:120px; top:90px; width:1700px"><div class="kicker" id="s4k">Built on Firebase</div><div class="title" id="s4t" style="font-size:60px; margin-top:8px">Hybrid inference with <em>Firebase AI Logic</em></div></div>
+  <div class="card route" id="r1" style="top:290px"><h3>Notebook photo → Gemini Nano</h3><p><span class="mode">ONLY_ON_DEVICE</span> &nbsp;Leaves the device: nothing</p></div>
+  <div class="card route cloud" id="r2" style="top:450px"><h3>Kreyòl note → Gemini in the cloud</h3><div class="swap"><s>Madan Pòl</s> → C1 · <s>Jean</s> → C2 &nbsp;<span class="mode cloud">ONLY_IN_CLOUD</span></div><p>Names are swapped on the device, then put back</p></div>
+  <div class="card route tot" id="r3" style="top:650px"><h3>Month record → totals only</h3><p><span class="mode">PREFER_ON_DEVICE</span> / <span class="mode cloud">PREFER_IN_CLOUD</span> by language</p></div>
+  <div class="code" id="s4code" style="left:960px; top:290px; width:850px"><div class="file">client/src/ai.js</div><span class="c">// one hybrid model per mode</span>
+<span class="k">getGenerativeModel</span>(ai, {
+  <span class="h">mode</span>,  <span class="c">// ONLY_ON_DEVICE | ONLY_IN_CLOUD …</span>
+  inCloudParams: { model: settings.<span class="s">cloudModel</span> },
+  onDeviceParams: {
+    createOptions: { expectedInputs },
+    promptOptions: { responseConstraint },
+  },
+});
+<span class="c">// every answer says where it ran</span>
+res.response.<span class="h">inferenceSource</span> === InferenceSource.<span class="s">ON_DEVICE</span></div>
+  <div id="s4chips"><span class="chip"><i></i>Firebase AI Logic</span><span class="chip"><i style="background:var(--sun)"></i>Remote Config</span><span class="chip"><i style="background:var(--green)"></i>Firestore offline</span><span class="chip"><i style="background:var(--red)"></i>Authentication</span><span class="chip"><i style="background:#0b1533"></i>App Check</span><span class="chip"><i style="background:#8a93b0"></i>Analytics</span></div>
+</div>
+
+<!-- S5 Chrome on-device read -->
+<div class="scene" id="s5">
+  <div class="top"><span class="tk" id="s5k">Live · Chrome · read on the device</span><span class="tip" id="s5c1">ONLY_ON_DEVICE · Gemini Nano</span><span class="tip" id="s5c2">The numbers add up</span><span class="tip" id="s5c3">0 bytes sent · inferenceSource ON_DEVICE</span></div>
+  <div class="browser big" id="s5b"><div class="bar"><b style="background:#ff6058"></b><b style="background:#ffbd2e"></b><b style="background:#28c940"></b><div class="url">Kaye · Chrome on a laptop <span class="nano">Gemini Nano ready</span></div></div><div class="view"><video id="v5" src="px/snap.mp4" muted preload="auto"></video></div></div>
+  <div class="speed" id="s5speed" style="left:84px; top:866px">Gemini Nano on this laptop's CPU · <b>90 s</b>, shown 23× faster</div>
+</div>
+
+<!-- S6 mistake caught -->
+<div class="scene" id="s6">
+  <div class="top"><span class="tk" id="s6k">Live · Chrome · the math is the judge</span><span class="tip amber" id="s6c1">3,760 ≠ 3,860 · the page total is wrong</span><span class="tip" id="s6c2">Asked before the cloud · kept on this device</span></div>
+  <div class="browser big" id="s6b"><div class="bar"><b style="background:#ff6058"></b><b style="background:#ffbd2e"></b><b style="background:#28c940"></b><div class="url">Kaye · Chrome on a laptop <span class="nano">Gemini Nano ready</span></div></div><div class="view"><video id="v6" src="px/mistake.mp4" muted preload="auto"></video></div></div>
+  <div class="speed" id="s6speed" style="left:84px; top:866px">On-device read, shown <b>3×</b> faster</div>
+</div>
+
+<!-- S7 Android, no Nano, consent -->
+<div class="scene" id="s7">
+  <div class="phone" id="s7p" style="left:330px; top:130px"><div class="scr"><div class="cam"></div><video id="v7" src="px/a_snap.mp4" muted preload="auto"></video></div></div>
+  <div class="speed" id="s7speed" style="left:300px; top:920px; opacity:0">Shown 2× faster</div>
+  <div class="abs" style="left:900px; top:180px; width:880px"><div class="kicker" id="s7k">Live · Android, Galaxy S24 Ultra</div><div class="title" id="s7t" style="font-size:60px; margin-top:10px">No Nano here? <em>Kaye asks first.</em></div>
+    <div class="callout blue" id="s7c1" style="position:relative; margin-top:34px">A photo can't have names removed<small>so the cloud is her choice, one photo at a time</small></div>
+    <div class="callout blue" id="s7c2" style="position:relative; margin-top:18px">Cloud · 6 s, with consent<small>ONLY_IN_CLOUD, gemini-3.5-flash-lite</small></div>
+    <div class="callout amber" id="s7c3" style="position:relative; margin-top:18px">Same check, same error<small>3,760 vs 3,860</small></div></div>
+</div>
+
+<!-- S8 Kreyòl note, names hidden (Chrome only) -->
+<div class="scene" id="s8">
+  <div class="top"><span class="tk" id="s8k">Live · Chrome · Kreyòl quick note</span><span class="tip blue" id="s8c1">Madan Pòl → C1 · Jean → C2</span><span class="tip blue" id="s8c2">ONLY_IN_CLOUD · without names</span><span class="tip" id="s8c3">Names put back on the device</span></div>
+  <div class="browser big" id="s8b"><div class="bar"><b style="background:#ff6058"></b><b style="background:#ffbd2e"></b><b style="background:#28c940"></b><div class="url">Kaye · Quick note</div></div><div class="view"><video id="v8" src="px/note.mp4" muted preload="auto"></video></div></div>
+</div>
+
+<!-- S9 owed + month -->
+<div class="scene" id="s9">
+  <div class="top"><span class="tk" id="s9k">Live · Chrome · records a lender can read</span><span class="tip" id="s9c1">Polite reminder · names never reach the AI</span><span class="tip" id="s9c2">Month record · totals only, in her language</span><span class="tip red" id="s9c3">No financial advice</span></div>
+  <div class="browser big" id="s9b"><div class="bar"><b style="background:#ff6058"></b><b style="background:#ffbd2e"></b><b style="background:#28c940"></b><div class="url" id="s9url">Kaye · Who owes me</div></div><div class="view"><video id="v9a" src="px/owed.mp4" muted preload="auto"></video><video id="v9b" src="px/month.mp4" muted preload="auto" style="opacity:0"></video></div></div>
+</div>
+
+<!-- S10 close -->
+<div class="scene" id="s10">
+  <div class="browser" id="s10b" style="left:150px; top:170px; width:1150px"><div class="bar"><b style="background:#ff6058"></b><b style="background:#ffbd2e"></b><b style="background:#28c940"></b><div class="url">petiht.com/kaye/app.html</div></div><div class="view" style="height:550px"><video id="v10a" src="px/month.mp4" muted preload="auto"></video></div></div>
+  <div class="phone" id="s10p" style="left:1390px; top:140px"><div class="scr"><div class="cam"></div><video id="v10b" src="px/a_note.mp4" muted preload="auto"></video></div></div>
+  <div id="s10end"><img src="../web/assets/logo.svg" alt=""><div class="w">Kaye</div><div class="u">petiht.com/kaye</div><div class="t">The device first. The cloud only when it should, with only what it needs.</div><div class="t" style="font-size:24px">Firebase AI Logic · Gemini Nano · Chrome · Android</div><div class="hand">Kaye ou, ki konn kalkile.</div></div>
+</div>
+
+<div id="cap"></div>
+<div id="chapters"><div class="ch"><div class="tr"><i></i></div><div class="nm">Intro</div></div><div class="ch"><div class="tr"><i></i></div><div class="nm">Firebase</div></div><div class="ch"><div class="tr"><i></i></div><div class="nm">Live demo</div></div><div class="ch"><div class="tr"><i></i></div><div class="nm">Wrap-up</div></div></div>
+<div id="fade"></div>
+</div>
+<script src="timeline.js"></script>
+</body>
+</html>
