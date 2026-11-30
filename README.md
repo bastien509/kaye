@@ -52,6 +52,25 @@ These are real runs, not simulations.
 
 Fixes found by testing, not by trusting the model: Nano sometimes listed the "Total" row as a sale, or called a sale a cost. Rules in `client/src/ai.js` and `android/.../Ai.kt` now catch both and say so in the trace.
 
+## Value proposition
+
+- **For whom:** market vendors and small shop owners in the informal economy, starting in Haiti. About 2 billion people work in this economy, and most of them keep their books on paper or not at all.
+- **What they get:** a page of the notebook becomes checked records with no typing. Each line is verified, and so is the page total. They also see who owes them money, and at the end of the month they get a clean record to show a microlender.
+- **Why on-device first:** a notebook holds income, debts and customers' names. Gemini Nano reads it on the phone, and a photo goes to the cloud only after the vendor says yes. Firestore keeps the books offline when the market has no signal.
+- **Why it is sustainable:** on-device reading costs nothing per call, and there is no backend of our own, only Firebase. That keeps it free for vendors.
+
+## Where Firebase AI Logic runs in the code
+
+| What | File |
+|---|---|
+| Web: `getAI` with `GoogleAIBackend`, App Check (reCAPTCHA Enterprise) and Remote Config | [client/src/firebase.js#L26-L58](client/src/firebase.js#L26-L58) |
+| Web: `getGenerativeModel` with hybrid `mode` | [client/src/ai.js#L84](client/src/ai.js#L84) |
+| Web: `initializeDeviceModel` (Nano download) | [client/src/ai.js#L115](client/src/ai.js#L115) |
+| Web: `generateContent` and `inferenceSource` | [client/src/ai.js#L141-L143](client/src/ai.js#L141-L143) |
+| Web: page read `ONLY_ON_DEVICE`, then `ONLY_IN_CLOUD` after consent | [client/src/ai.js#L253-L280](client/src/ai.js#L253-L280) |
+| Android: `Firebase.ai(...).generativeModel` with `OnDeviceConfig` | [android/.../Ai.kt#L102](android/app/src/main/java/com/petiht/kaye/Ai.kt#L102) |
+| Android: `generateContent` and `inferenceSource` | [android/.../Ai.kt#L120-L122](android/app/src/main/java/com/petiht/kaye/Ai.kt#L120-L122) |
+
 ## The problem
 
 About 2 billion people work in the informal economy (ILO). Most market vendors keep their books in a paper notebook, or not at all:

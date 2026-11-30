@@ -38,6 +38,9 @@ The notebook is also private: income, debts, the names of people who owe money. 
 - **Works with no signal.** The notebook lives in Firestore's offline cache and syncs when signal returns. A chip shows "Waiting to sync" / "Synced".
 - **Every AI result says where it ran and why**, with `inferenceSource`, the time it took and the routing reasons.
 
+### Value proposition
+Kaye is for market vendors and small shop owners in the informal economy, starting in Haiti. About 2 billion people work in this economy, and most keep their books on paper or not at all. A photo of a notebook page becomes checked records with no typing. Every line and the page total are verified, and the vendor sees who owes money. At the end of the month there is a clean record to show a microlender. The notebook holds income, debts and customers' names, so Gemini Nano reads it on the phone, and a photo goes to the cloud only after the vendor says yes. Firestore keeps the books offline when the market has no signal. On-device reading costs nothing per call and there is no backend of our own, so Kaye can stay free for vendors.
+
 ### How we built it with Firebase AI Logic
 **Hybrid routing (same design on Android and in Chrome):**
 
