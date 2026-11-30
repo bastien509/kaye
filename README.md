@@ -10,6 +10,47 @@ Built for **#BuildHybridAI 2026** on **Android** and **Web (Chrome)** with Fireb
 
 > Kaye keeps records. It never gives financial advice and never tells anyone to borrow, spend or invest.
 
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/snap.jpg" alt="Kaye in Chrome reading a photo of a handwritten sales page with Gemini Nano on the laptop. A badge says ONLY_ON_DEVICE."><p><b>Snap a page.</b> Gemini Nano reads the handwritten notebook on the device (<code>ONLY_ON_DEVICE</code>).</p></td>
+<td width="50%" valign="top"><img src="docs/img/consent.jpg" alt="A dialog asking 'Send this photo to the cloud?' because the numbers did not add up on the device. Buttons: Keep it on this device, Send this photo."><p><b>The math is the judge.</b> When the lines and the page total don't agree, Kaye asks before one photo goes to the cloud.</p></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/quick-note.jpg" alt="The Quick note screen with Kreyòl selected and a note listing sales and a customer who owes money."><p><b>Kreyòl quick note.</b> Customer names are swapped for C1, C2 on the device before the cloud sees the note, then put back.</p></td>
+<td width="50%" valign="top"><img src="docs/img/owed.jpg" alt="The Owed screen listing customers who owe money, with a polite reminder in Kreyòl drafted for one of them."><p><b>Who owes what.</b> Credit given to neighbours is tracked, with a polite reminder ready to send.</p></td>
+</tr>
+</table>
+
+## How Kaye decides where a page is read
+
+```mermaid
+flowchart TD
+  input["Notebook photo, receipt or quick note"] --> kind{"What is it?"}
+  kind -->|photo| nano["Gemini Nano on the device<br/>ONLY_ON_DEVICE, image input"]
+  nano --> math{"Each line: qty × price = amount<br/>and the lines add up to the page total?"}
+  math -->|yes| save["Save to Firestore<br/>offline first, syncs later"]
+  math -->|no| ask["Ask: send this one photo?"]
+  ask -->|yes| cloudp["Gemini in the cloud<br/>ONLY_IN_CLOUD"]
+  ask -->|no| fix["Show what is off, the vendor fixes it"]
+  cloudp --> math
+  kind -->|note in a Nano language| nano2["Gemini Nano on the device"] --> save
+  kind -->|note in Kreyòl or French| hide["Replace names and phones on the device<br/>C1, [phone]"] --> cloudn["Gemini in the cloud"] --> back["Put names back on the device"] --> save
+  kind -->|offline, no model| rules["Offline rules<br/>en, fr, ht, es"] --> save
+```
+
+## Measured results
+
+These are real runs, not simulations.
+
+| Test | Where it ran | Result | Time | Sent |
+|---|---|---|---|---|
+| Handwritten sales page, Chrome 157 on a CPU-only laptop (Intel UHD, 16 GB) | Gemini Nano on the device | 4 lines with quantity, price and amount; page total **2,100 verified** by the arithmetic check | about 63 s | 0 bytes |
+| Kreyòl notebook page, Galaxy S24 Ultra (no Gemini Nano on this phone) | Cloud | 5 lines, page total verified | about 3 s | that one photo, after consent |
+| Kreyòl quick note with 2 customer names | Cloud | Names hidden before the call and restored after | seconds | the note with names replaced |
+| Monthly record in Kreyòl | Cloud | Written from totals only | seconds | totals, never entries or names |
+
+Fixes found by testing, not by trusting the model: Nano sometimes listed the "Total" row as a sale, or called a sale a cost. Rules in `client/src/ai.js` and `android/.../Ai.kt` now catch both and say so in the trace.
+
 ## The problem
 
 About 2 billion people work in the informal economy (ILO). Most market vendors keep their books in a paper notebook, or not at all:
