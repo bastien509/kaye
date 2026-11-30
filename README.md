@@ -15,7 +15,7 @@ Built for **#BuildHybridAI 2026** with **Firebase AI Logic** hybrid inference, o
 | | |
 |---|---|
 | **Web app (Chrome)** | https://petiht.com/kaye/app.html → tap **Try it now, no account** |
-| **Android APK** | https://petiht.com/kaye/download/kaye.apk (download page: https://petiht.com/kaye/get-app.html) |
+| **Android APK** | [GitHub Release v1.1.1](https://github.com/bastien509/kaye/releases/tag/v1.1.1) · or https://petiht.com/kaye/download/kaye.apk (download page: https://petiht.com/kaye/get-app.html) |
 | **Demo account** | `demo@petiht.com` / `KayeDemo509` (all sample names and numbers are invented) |
 | **Demo video (under 3 min)** | https://www.youtube.com/watch?v=4hJyI2r4mWg |
 | **Sample page to test** | Snap → **Try a sample page** (no camera needed) |
