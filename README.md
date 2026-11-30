@@ -1,15 +1,47 @@
 # Kaye — *Kaye ou, ki konn kalkile*
 
-**The shop notebook that reads itself.** Market vendors snap a page of their handwritten sales notebook (or a receipt, or say a quick note). Gemini Nano reads it **on the device**, Kaye checks the arithmetic, and the books stay in sync with **Firestore, even with no signal**. At the end of the month there is a clean record to show a lender.
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![Web app](https://img.shields.io/badge/web%20app-live-2e7d32.svg)](https://petiht.com/kaye/app.html)
+[![Android APK](https://img.shields.io/badge/Android-APK-3ddc84.svg)](https://petiht.com/kaye/download/kaye.apk)
+[![Demo video](https://img.shields.io/badge/demo-video%20(3%20min)-d21034.svg)](https://www.youtube.com/watch?v=4hJyI2r4mWg)
+![#BuildHybridAI 2026](https://img.shields.io/badge/%23BuildHybridAI-2026-f5c518.svg)
 
-Built for **#BuildHybridAI 2026** on **Android** and **Web (Chrome)** with Firebase AI Logic hybrid inference.
+**The shop notebook that reads itself.** A market vendor takes a photo of a handwritten sales page. **Gemini Nano reads it on the device**, **code (not the model) checks the arithmetic**, and the lines are saved to **Firestore, which works offline**. A photo goes to the cloud only when the numbers don't add up **and** the vendor says yes.
 
-- **Demo video (under 3 min):** https://www.youtube.com/watch?v=4hJyI2r4mWg
-- Web app: https://petiht.com/kaye/app.html (tap **Try it now, no account**)
-- Android: https://petiht.com/kaye/get-app.html
-- Demo account: `demo@petiht.com` / `KayeDemo509`. All sample names and numbers are invented.
+Built for **#BuildHybridAI 2026** with **Firebase AI Logic** hybrid inference, on **Android (Kotlin + Compose)** and **Web (Chrome, Prompt API)**. Open source under **Apache 2.0**.
+
+## Try it in one minute
+
+| | |
+|---|---|
+| **Web app (Chrome)** | https://petiht.com/kaye/app.html → tap **Try it now, no account** |
+| **Android APK** | https://petiht.com/kaye/download/kaye.apk (download page: https://petiht.com/kaye/get-app.html) |
+| **Demo account** | `demo@petiht.com` / `KayeDemo509` (all sample names and numbers are invented) |
+| **Demo video (under 3 min)** | https://www.youtube.com/watch?v=4hJyI2r4mWg |
+| **Sample page to test** | Snap → **Try a sample page** (no camera needed) |
+
+> On-device reading needs Gemini Nano: Chrome with the Prompt API on desktop, or an Android phone with AICore. Without Nano, Kaye tells you so and offers the cloud, with consent.
 
 > Kaye keeps records. It never gives financial advice and never tells anyone to borrow, spend or invest.
+
+## What it does, step by step
+
+1. **Photo of the notebook page** → the image stays on the device.
+2. **Gemini Nano extracts the fields** (`ONLY_ON_DEVICE`): for each line, `kind` (sale / expense / credit / payment), `item`, `qty`, `unit_price`, `amount`, `customer`, plus the `total_written` at the bottom of the page.
+3. **A rule checks the result, not the model**: for every line `qty × price = amount`, and the sales lines must add up to the total written on the page (tolerance from Remote Config). Rules also fix the two errors we saw Nano make: it sometimes listed the "Total" row as a sale, or called a sale a cost. → [`checkLines` in ai.js](client/src/ai.js#L201-L220) · [`check` in Ai.kt](android/app/src/main/java/com/petiht/kaye/Ai.kt#L136)
+4. **If the check passes**, the vendor reviews the lines and saves them. **Nothing has left the device.**
+5. **If the check fails**, Kaye shows exactly which line is off and asks: *Send this photo to the cloud?* Only on **yes** does that one photo go to Gemini in the cloud (`ONLY_IN_CLOUD`), and the cloud answer goes through the **same arithmetic check**. On **no**, the vendor fixes the line by hand.
+6. **Saved to Firestore** with offline persistence: it works with no signal and syncs later. → [`persistentLocalCache` in firebase.js](client/src/firebase.js#L34-L35)
+7. **Then it is useful**: who owes what (credit given to neighbours, with a polite reminder), and a monthly record built **from totals only** to show a microlender.
+
+## Proof: every result says where the AI ran, and why
+
+Every result shows a badge with `inferenceSource` (**On this device** / **Cloud**), the time it took, and a trace that explains each routing step. These frames are from the recording of the live web app in the demo video.
+
+| On the device, check passed | On the device, check failed | Kreyòl note, cloud with names hidden |
+|---|---|---|
+| ![Kaye result: 4 lines found, badge 'On this device', green box 'The numbers add up. Lines total 2,100 G, page total 2,100 G.' Trace: Gemini Nano available, photos stay on the device first ONLY_ON_DEVICE, arithmetic check passed.](docs/img/proof-device.jpg) | ![Kaye result: 3 lines found on this device, warning 'The lines add up to 3,760, but the page total says 3,860.' Trace ends with 'You kept the photo on this device. Fix the lines by hand.'](docs/img/proof-check.jpg) | ![Kaye quick note result: badge 'Cloud' and '2 name(s) hidden'. Trace: Gemini Nano here is set up for en, es, not Kreyòl, so the note goes to the cloud; 2 names and phone numbers were replaced on this device; names were put back on this device.](docs/img/proof-cloud.jpg) |
+| Gemini Nano read 4 lines; code confirmed 2,100 = 2,100. 0 bytes sent. | Code caught a 100 G difference. The vendor kept the photo local and fixed it by hand. | Nano isn't set up for Kreyòl, so the note went to the cloud as `C1`, `C2`. Names came back on the device. |
 
 <table>
 <tr>
@@ -22,13 +54,13 @@ Built for **#BuildHybridAI 2026** on **Android** and **Web (Chrome)** with Fireb
 </tr>
 </table>
 
-## How Kaye decides where a page is read
+## How the hybrid architecture works
 
 ```mermaid
 flowchart TD
   input["Notebook photo, receipt or quick note"] --> kind{"What is it?"}
   kind -->|photo| nano["Gemini Nano on the device<br/>ONLY_ON_DEVICE, image input"]
-  nano --> math{"Each line: qty × price = amount<br/>and the lines add up to the page total?"}
+  nano --> math{"Code check: qty × price = amount<br/>and lines add up to the page total?"}
   math -->|yes| save["Save to Firestore<br/>offline first, syncs later"]
   math -->|no| ask["Ask: send this one photo?"]
   ask -->|yes| cloudp["Gemini in the cloud<br/>ONLY_IN_CLOUD"]
@@ -39,6 +71,36 @@ flowchart TD
   kind -->|offline, no model| rules["Offline rules<br/>en, fr, ht, es"] --> save
 ```
 
+### When is data sent to the cloud, and what is redacted?
+
+| Input | Firebase AI Logic mode | What leaves the device |
+|---|---|---|
+| Notebook photo / receipt | `ONLY_ON_DEVICE` (Gemini Nano, image input) | **Nothing** |
+| Photo Nano can't read, or the arithmetic check fails | asks first, then `ONLY_IN_CLOUD` | **That one photo**, only after the vendor taps **Send this photo**. A photo can't be redacted, so it is never sent without consent. Turned off entirely by Remote Config `kaye_cloud_photos_allowed`. |
+| Quick note in a Nano language (web: en/es, Android: en) | `ONLY_ON_DEVICE` | **Nothing** |
+| Quick note in Kreyòl/French, or no local model | `ONLY_IN_CLOUD` | The note with **customer names → `C1`, `C2`** and **phone numbers → `[phone]`** (Haiti `+509 xxxx xxxx` and longer international numbers). The token map stays on the device and names are put back after the answer. |
+| Reminder to a customer | `ONLY_ON_DEVICE` if available, else `ONLY_IN_CLOUD` | The cloud sees `{NAME}`, never the customer's name; the name is filled in on the device. |
+| Month record | `PREFER_ON_DEVICE` / `PREFER_IN_CLOUD` by language | **Totals only**, never single entries or names |
+| Offline, no model | Offline rules (en/fr/ht/es) | **Nothing**; Firestore syncs later |
+
+Redaction code: [`hideNames` / `restoreNames` in rules.js](client/src/rules.js#L85-L106) · [`hideNames` in Rules.kt](android/app/src/main/java/com/petiht/kaye/Rules.kt#L66)
+
+On Android, Gemini Nano is validated for short outputs (~256 tokens), so the on-device prompt asks for one compact `kind|item|qty|price|amount|customer` line per entry; the cloud gets a JSON schema.
+
+### Where Firebase AI Logic runs in the code
+
+| What | File |
+|---|---|
+| Web: `getAI` with `GoogleAIBackend`, App Check (reCAPTCHA Enterprise) and Remote Config | [client/src/firebase.js#L26-L58](client/src/firebase.js#L26-L58) |
+| Web: `getGenerativeModel` with hybrid `mode` | [client/src/ai.js#L84](client/src/ai.js#L84) |
+| Web: `initializeDeviceModel` (Nano download) | [client/src/ai.js#L115](client/src/ai.js#L115) |
+| Web: `generateContent` and `inferenceSource` | [client/src/ai.js#L141-L143](client/src/ai.js#L141-L143) |
+| Web: page read `ONLY_ON_DEVICE`, then `ONLY_IN_CLOUD` after consent | [client/src/ai.js#L241-L305](client/src/ai.js#L241-L305) |
+| Web: quick note routing + name hiding | [client/src/ai.js#L330-L357](client/src/ai.js#L330-L357) |
+| Android: `Firebase.ai(...).generativeModel` with `OnDeviceConfig` | [android/.../Ai.kt#L102](android/app/src/main/java/com/petiht/kaye/Ai.kt#L102) |
+| Android: `generateContent` and `inferenceSource` | [android/.../Ai.kt#L120-L122](android/app/src/main/java/com/petiht/kaye/Ai.kt#L120-L122) |
+| Android: page read `ONLY_ON_DEVICE`, then `ONLY_IN_CLOUD` after consent | [android/.../Ai.kt#L249-L290](android/app/src/main/java/com/petiht/kaye/Ai.kt#L249-L290) |
+
 ## Measured results
 
 These are real runs, not simulations.
@@ -46,11 +108,12 @@ These are real runs, not simulations.
 | Test | Where it ran | Result | Time | Sent |
 |---|---|---|---|---|
 | Handwritten sales page, Chrome 157 on a CPU-only laptop (Intel UHD, 16 GB) | Gemini Nano on the device | 4 lines with quantity, price and amount; page total **2,100 verified** by the arithmetic check | about 63 s | 0 bytes |
+| Page with a wrong total (demo recording) | Gemini Nano on the device | Code flagged **3,760 vs 3,860**; vendor kept the photo local | about 30 s | 0 bytes |
 | Kreyòl notebook page, Galaxy S24 Ultra (no Gemini Nano on this phone) | Cloud | 5 lines, page total verified | about 3 s | that one photo, after consent |
-| Kreyòl quick note with 2 customer names | Cloud | Names hidden before the call and restored after | seconds | the note with names replaced |
+| Kreyòl quick note with 2 customer names | Cloud | Names hidden before the call and restored after | about 4 s | the note with names replaced |
 | Monthly record in Kreyòl | Cloud | Written from totals only | seconds | totals, never entries or names |
 
-Fixes found by testing, not by trusting the model: Nano sometimes listed the "Total" row as a sale, or called a sale a cost. Rules in `client/src/ai.js` and `android/.../Ai.kt` now catch both and say so in the trace.
+On-device times are on a CPU-only laptop; a GPU or a phone with AICore is faster.
 
 ## Value proposition
 
@@ -59,39 +122,12 @@ Fixes found by testing, not by trusting the model: Nano sometimes listed the "To
 - **Why on-device first:** a notebook holds income, debts and customers' names. Gemini Nano reads it on the phone, and a photo goes to the cloud only after the vendor says yes. Firestore keeps the books offline when the market has no signal.
 - **Why it is sustainable:** on-device reading costs nothing per call, and there is no backend of our own, only Firebase. That keeps it free for vendors.
 
-## Where Firebase AI Logic runs in the code
-
-| What | File |
-|---|---|
-| Web: `getAI` with `GoogleAIBackend`, App Check (reCAPTCHA Enterprise) and Remote Config | [client/src/firebase.js#L26-L58](client/src/firebase.js#L26-L58) |
-| Web: `getGenerativeModel` with hybrid `mode` | [client/src/ai.js#L84](client/src/ai.js#L84) |
-| Web: `initializeDeviceModel` (Nano download) | [client/src/ai.js#L115](client/src/ai.js#L115) |
-| Web: `generateContent` and `inferenceSource` | [client/src/ai.js#L141-L143](client/src/ai.js#L141-L143) |
-| Web: page read `ONLY_ON_DEVICE`, then `ONLY_IN_CLOUD` after consent | [client/src/ai.js#L253-L280](client/src/ai.js#L253-L280) |
-| Android: `Firebase.ai(...).generativeModel` with `OnDeviceConfig` | [android/.../Ai.kt#L102](android/app/src/main/java/com/petiht/kaye/Ai.kt#L102) |
-| Android: `generateContent` and `inferenceSource` | [android/.../Ai.kt#L120-L122](android/app/src/main/java/com/petiht/kaye/Ai.kt#L120-L122) |
-
 ## The problem
 
 Worldwide, about 2 billion people work in the informal economy (ILO). Most market vendors keep their books in a paper notebook, or not at all:
 - money given on credit to neighbours gets forgotten;
 - with no written history there is no microloan;
 - notebooks hold private data — income, debts, customers' names — and markets often have poor signal.
-
-## How hybrid inference is used
-
-| What | Firebase AI Logic mode | What leaves the device |
-|---|---|---|
-| Notebook photo / receipt | `ONLY_ON_DEVICE` (Gemini Nano, image input) | Nothing |
-| Photo Nano can't read, or numbers don't add up | asks first, then `ONLY_IN_CLOUD` | That one photo, only after **"Send this photo"** |
-| Quick note in a Nano language (web: en/es, Android: en) | `ONLY_ON_DEVICE` | Nothing |
-| Quick note in Kreyòl/French, or no local model | `ONLY_IN_CLOUD` | The note with customer names and phones replaced by `C1`, `[phone]` — names are put back on the device |
-| Month record | `PREFER_ON_DEVICE` / `PREFER_IN_CLOUD` by language | Totals only, never single entries or names |
-| Offline, no model | Offline rules (en/fr/ht/es) | Nothing; Firestore syncs later |
-
-**Confidence routing:** after a photo is read on the device, Kaye checks every line (`qty × price = amount`) and the page total. Only when the check fails does it offer the cloud — and only with consent. Every result shows `inferenceSource`, the time it took and the routing reasons.
-
-On Android, Gemini Nano is validated for short outputs (~256 tokens), so the on-device prompt asks for one compact `kind|item|qty|price|amount|customer` line per entry; the cloud gets a JSON schema.
 
 ## Firebase products
 
@@ -107,9 +143,10 @@ On Android, Gemini Nano is validated for short outputs (~256 tokens), so the on-
 ## Repository layout
 
 ```
-android/   Kotlin + Jetpack Compose app (Ai.kt = hybrid routing, Rules.kt = offline parser + name hiding, Repo.kt = Firestore)
-client/    Web app source (ai.js, rules.js, store.js, app.js), bundled with esbuild into web/assets/kaye.js
+android/   Kotlin + Jetpack Compose app (Ai.kt = hybrid routing + arithmetic check, Rules.kt = offline parser + name hiding, Repo.kt = Firestore)
+client/    Web app source (ai.js = hybrid routing + checkLines, rules.js = offline parser + hideNames, store.js, app.js), bundled with esbuild into web/assets/kaye.js
 web/       Static PWA served at petiht.com/kaye (landing, app, Android download page, service worker)
+docs/      Screenshots and submission notes
 firestore.rules
 ```
 
@@ -123,4 +160,4 @@ firestore.rules
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Open source under the **Apache License 2.0**. See [LICENSE](LICENSE).
