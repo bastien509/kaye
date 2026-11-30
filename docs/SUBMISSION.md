@@ -25,7 +25,7 @@ Android + Web (Chrome)
 ## About the project
 
 ### Inspiration
-In Cap-Haïtien's markets, the *machann* who sells rice and beans keeps her business in a school notebook: sales on one page, what neighbours took on credit on another. About 2 billion people work like her in the informal economy (ILO). Two things go wrong every week. Credit given to neighbours gets forgotten. And when a microfinance officer asks "show me your sales", there is nothing clean to show.
+In Cap-Haïtien's markets, the *machann* who sells rice and beans keeps her business in a school notebook: sales on one page, what neighbours took on credit on another. Around the world, about 2 billion people work like her in the informal economy (ILO). Two things go wrong every week. Credit given to neighbours gets forgotten. And when a microfinance officer asks "show me your sales", there is nothing clean to show.
 
 The notebook is also private: income, debts, the names of people who owe money. Markets often have weak signal. An app that uploads every page to a server is the wrong answer twice. On-device AI is the right one: the phone reads the page, and the cloud is used only when it adds something, with only what it needs.
 
@@ -39,7 +39,7 @@ The notebook is also private: income, debts, the names of people who owe money. 
 - **Every AI result says where it ran and why**, with `inferenceSource`, the time it took and the routing reasons.
 
 ### Value proposition
-Kaye is for market vendors and small shop owners in the informal economy, starting in Haiti. About 2 billion people work in this economy, and most keep their books on paper or not at all. A photo of a notebook page becomes checked records with no typing. Every line and the page total are verified, and the vendor sees who owes money. At the end of the month there is a clean record to show a microlender. The notebook holds income, debts and customers' names, so Gemini Nano reads it on the phone, and a photo goes to the cloud only after the vendor says yes. Firestore keeps the books offline when the market has no signal. On-device reading costs nothing per call and there is no backend of our own, so Kaye can stay free for vendors.
+Kaye is for market vendors and small shop owners in the informal economy. We start in Haiti, but the need is global: about 2 billion people worldwide work in the informal economy (ILO), and most keep their books on paper or not at all. A photo of a notebook page becomes checked records with no typing. Every line and the page total are verified, and the vendor sees who owes money. At the end of the month there is a clean record to show a microlender. The notebook holds income, debts and customers' names, so Gemini Nano reads it on the phone, and a photo goes to the cloud only after the vendor says yes. Firestore keeps the books offline when the market has no signal. On-device reading costs nothing per call and there is no backend of our own, so Kaye can stay free for vendors.
 
 ### How we built it with Firebase AI Logic
 **Hybrid routing (same design on Android and in Chrome):**

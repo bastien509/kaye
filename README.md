@@ -54,7 +54,7 @@ Fixes found by testing, not by trusting the model: Nano sometimes listed the "To
 
 ## Value proposition
 
-- **For whom:** market vendors and small shop owners in the informal economy, starting in Haiti. About 2 billion people work in this economy, and most of them keep their books on paper or not at all.
+- **For whom:** market vendors and small shop owners in the informal economy. We start in Haiti, but the need is global: about 2 billion people worldwide work in the informal economy (ILO), and most keep their books on paper or not at all.
 - **What they get:** a page of the notebook becomes checked records with no typing. Each line is verified, and so is the page total. They also see who owes them money, and at the end of the month they get a clean record to show a microlender.
 - **Why on-device first:** a notebook holds income, debts and customers' names. Gemini Nano reads it on the phone, and a photo goes to the cloud only after the vendor says yes. Firestore keeps the books offline when the market has no signal.
 - **Why it is sustainable:** on-device reading costs nothing per call, and there is no backend of our own, only Firebase. That keeps it free for vendors.
@@ -73,7 +73,7 @@ Fixes found by testing, not by trusting the model: Nano sometimes listed the "To
 
 ## The problem
 
-About 2 billion people work in the informal economy (ILO). Most market vendors keep their books in a paper notebook, or not at all:
+Worldwide, about 2 billion people work in the informal economy (ILO). Most market vendors keep their books in a paper notebook, or not at all:
 - money given on credit to neighbours gets forgotten;
 - with no written history there is no microloan;
 - notebooks hold private data — income, debts, customers' names — and markets often have poor signal.
