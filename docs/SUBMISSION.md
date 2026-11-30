@@ -18,7 +18,7 @@ Android + Web (Chrome)
 - Android APK: https://petiht.com/kaye/get-app.html
 - Demo login (web and Android): `demo@petiht.com` / `KayeDemo509`. All sample names and numbers are invented.
 - Code (Apache-2.0): https://github.com/bastien509/kaye
-- Video: **[CHECK: YouTube link]**
+- Video: https://www.youtube.com/watch?v=4hJyI2r4mWg
 
 ---
 

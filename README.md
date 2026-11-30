@@ -4,6 +4,7 @@
 
 Built for **#BuildHybridAI 2026** on **Android** and **Web (Chrome)** with Firebase AI Logic hybrid inference.
 
+- **Demo video (under 3 min):** https://www.youtube.com/watch?v=4hJyI2r4mWg
 - Web app: https://petiht.com/kaye/app.html (tap **Try it now, no account**)
 - Android: https://petiht.com/kaye/get-app.html
 - Demo account: `demo@petiht.com` / `KayeDemo509`. All sample names and numbers are invented.
